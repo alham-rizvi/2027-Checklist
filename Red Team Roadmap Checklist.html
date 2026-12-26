@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Red Team Roadmap Checklist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="A 12-month, 48-week pure red teaming study checklist. Covers advanced Active Directory, malware development, EDR/AV evasion, custom C2 framework building, and enterprise red team operations. Each week has a checkbox, a short topic description, and reference links to blogs, papers, and tools (ired.team, MDSec, SpecterOps, adsecurity.org, LOLDrivers, MITRE ATT&CK, and more). Checkbox progress is saved in the browser. Resembles a study tracker or syllabus checklist.">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --border:#e2e5ea; --text:#1b1f27; --muted:#636b78;
+  --accent:#3457d5; --accent-bg:#eef1fd; --done-bg:#eafaf0; --done-text:#1c8a4e;
+  --radius:10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161b; --surface:#1c1f26; --border:#2c303a; --text:#eceef2; --muted:#9aa2b1;
+    --accent:#7d93ff; --accent-bg:#232a4a; --done-bg:#162a1f; --done-text:#5fd98c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161b; --surface:#1c1f26; --border:#2c303a; --text:#eceef2; --muted:#9aa2b1;
+  --accent:#7d93ff; --accent-bg:#232a4a; --done-bg:#162a1f; --done-text:#5fd98c;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{
+  background:var(--bg); color:var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin:0; padding:0;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);}
+header{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
+  background:var(--bg); border-bottom:1px solid var(--border);
+  padding:16px 20px 12px;
+}
+h1{font-size:1.15rem; margin:0 0 10px;}
+.progress-wrap{background:var(--border); border-radius:999px; height:9px; overflow:hidden;}
+.progress-bar{height:100%; background:var(--accent); width:0%; transition:width .25s ease;}
+.progress-label{font-size:.82rem; color:var(--muted); margin-top:6px;}
+main{max-width:760px; margin:0 auto; padding:16px 16px 60px;}
+details.phase{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  margin-bottom:14px; overflow:hidden;
+}
+details.phase > summary{
+  cursor:pointer; list-style:none; padding:14px 16px; font-weight:600; font-size:1rem;
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+details.phase > summary::-webkit-details-marker{display:none;}
+details.phase > summary::after{content:"▸"; color:var(--muted); transition:transform .15s;}
+details.phase[open] > summary::after{transform:rotate(90deg);}
+.phase-count{font-size:.78rem; color:var(--muted); font-weight:400; white-space:nowrap;}
+details.month{border-top:1px solid var(--border); padding:4px 16px 10px;}
+details.month > summary{cursor:pointer; list-style:none; padding:10px 0; font-weight:600; font-size:.92rem; color:var(--text);}
+details.month > summary::-webkit-details-marker{display:none;}
+.week-item{
+  display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--border);
+}
+.week-item:first-of-type{border-top:none;}
+.week-item input[type=checkbox]{
+  width:19px; height:19px; margin-top:2px; flex-shrink:0; accent-color:var(--accent); cursor:pointer;
+}
+.week-main{flex:1; min-width:0;}
+.week-label{font-size:.85rem; line-height:1.4; cursor:pointer;}
+.week-item.done .week-label{color:var(--done-text);}
+.week-item.done{background:var(--done-bg); border-radius:8px; margin:0 -8px; padding:10px 8px;}
+.week-tag{font-size:.7rem; color:var(--muted); display:block; margin-bottom:2px; letter-spacing:.02em;}
+.refs{margin-top:5px; display:flex; flex-wrap:wrap; gap:6px;}
+.refs a{
+  font-size:.72rem; color:var(--accent); background:var(--accent-bg); border-radius:6px;
+  padding:3px 8px; text-decoration:none;
+}
+.refs a:hover{text-decoration:underline;}
+footer{text-align:center; color:var(--muted); font-size:.75rem; padding:20px 16px 10px;}
+.reset-btn{
+  background:none; border:1px solid var(--border); color:var(--muted); border-radius:8px;
+  padding:6px 12px; font-size:.75rem; cursor:pointer;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Red Team Roadmap Checklist (12 Months / 48 Weeks)</h1>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-label" id="progressLabel">0 of 48 weeks complete</div>
+</header>
+<main id="main"></main>
+<footer>
+  Progress is saved in this browser only.
+  <br><button class="reset-btn" id="resetBtn">Reset all checkmarks</button>
+</footer>
+
+<script>
+const DATA = [
+{
+  phase:"Phase 1: Advanced AD + Infrastructure", color:"#3457d5",
+  months:[
+    { title:"Month 1: Advanced AD + C2 + Cloud", weeks:[
+      {id:"w1", text:"Kerberoasting, AS-REP roasting, Golden/Silver/Diamond tickets, DCSync, delegation abuse", refs:[["adsecurity.org","https://adsecurity.org/"]]},
+      {id:"w2", text:"ADCS attacks ESC1-ESC8 (Certipy), cross-forest/trust abuse, SID history", refs:[["Certified Pre-Owned (SpecterOps)","https://posts.specterops.io/"],["Certipy docs","https://github.com/ly4k/Certipy"]]},
+      {id:"w3", text:"Stand up a C2 framework (Sliver/Mythic/Havoc), redirectors, pivoting (chisel, ligolo-ng)", refs:[["C2 Matrix","https://www.thec2matrix.com/"],["Sliver docs","https://sliver.sh/docs"]]},
+      {id:"w4", text:"Entra ID / Azure AD attacks, AD Connect abuse, AWS IAM privesc", refs:[["dirkjanm.io","https://dirkjanm.io/"]]}
+    ]}
+  ]
+},
+{
+  phase:"Phase 2: Malware Development", color:"#8e4fd6",
+  months:[
+    { title:"Month 2: Windows Internals + Injection", weeks:[
+      {id:"w5", text:"PE file format deep dive: headers, sections, imports/exports, relocations", refs:[["corkami PE diagrams","https://github.com/corkami/pics"],["ired.team","https://www.ired.team/"]]},
+      {id:"w6", text:"Win32 vs Native API (ntdll), shellcode generation and encoding", refs:[["ired.team","https://www.ired.team/"]]},
+      {id:"w7", text:"Classic injection: CreateRemoteThread, QueueUserAPC", refs:[["ired.team","https://www.ired.team/"],["hasherezade's blog","https://hshrzd.wordpress.com/"]]},
+      {id:"w8", text:"Process Hollowing, Doppelganging, Herpaderping", refs:[["hasherezade's blog","https://hshrzd.wordpress.com/"]]}
+    ]},
+    { title:"Month 3: Loaders + Persistence + Modular Design", weeks:[
+      {id:"w9", text:"Reflective DLL injection, manual PE mapping (no LoadLibrary)", refs:[["ired.team","https://www.ired.team/"]]},
+      {id:"w10", text:"Hand-written syscall stubs (build before comparing to SysWhispers)", refs:[["ired.team syscalls","https://www.ired.team/"]]},
+      {id:"w11", text:"Persistence: WMI event subscriptions, COM hijacking, AppInit_DLLs", refs:[["MITRE ATT&CK Persistence","https://attack.mitre.org/tactics/TA0003/"]]},
+      {id:"w12", text:"Modular implant architecture + basic Beacon Object File (BOF) equivalent", refs:[["TrustedSec blog","https://www.trustedsec.com/blog/"]]}
+    ]},
+    { title:"Month 4: Evasion Fundamentals", weeks:[
+      {id:"w13", text:"Static evasion: string/API obfuscation, packers, crypters", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"]]},
+      {id:"w14", text:"Dynamic evasion: anti-sandbox and anti-debug checks", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"]]},
+      {id:"w15", text:"AMSI bypass: patching, COM hijack, reflection-based", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"],["Sektor7 Institute","https://institute.sektor7.net/"]]},
+      {id:"w16", text:"ETW patching and provider bypass", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"]]}
+    ]},
+    { title:"Month 5: Custom C2 Protocol", weeks:[
+      {id:"w17", text:"Design an encrypted beacon protocol (AES/XOR minimum)", refs:[["C2 Matrix","https://www.thec2matrix.com/"]]},
+      {id:"w18", text:"Malleable-style traffic shaping to mimic legitimate HTTPS/DNS", refs:[["Cobalt Strike Malleable C2 docs","https://www.cobaltstrike.com/help-malleable-c2"]]},
+      {id:"w19", text:"Jitter/sleep intervals, check-in logic, task queue design", refs:[["C2 Matrix","https://www.thec2matrix.com/"]]},
+      {id:"w20", text:"Build a working minimal implant with 2-3 commands (OSEP checkpoint)", refs:[["OffSec PEN-300 / OSEP","https://www.offsec.com/courses/pen-300/"]]}
+    ]}
+  ]
+},
+{
+  phase:"Phase 3: EDR / AV Evasion", color:"#d6514f",
+  months:[
+    { title:"Month 6: EDR Internals + Hook Bypass", weeks:[
+      {id:"w21", text:"Userland hooking mechanics, kernel callbacks, ETW-TI", refs:[["SpecterOps blog","https://posts.specterops.io/"]]},
+      {id:"w22", text:"Unhooking: fresh ntdll from disk, suspended process, or remote binary", refs:[["ired.team","https://www.ired.team/"]]},
+      {id:"w23", text:"Direct syscalls: Hell's Gate, Halo's Gate, Tartarus' Gate", refs:[["Hell's Gate (GitHub)","https://github.com/am0nsec/HellsGate"]]},
+      {id:"w24", text:"Indirect syscalls, build your own stub generator", refs:[["ired.team","https://www.ired.team/"]]}
+    ]},
+    { title:"Month 7: Kernel Concepts + In-Memory Evasion", weeks:[
+      {id:"w25", text:"BYOVD concepts, study 2-3 public CVEs in depth", refs:[["LOLDrivers.io","https://www.loldrivers.io/"]]},
+      {id:"w26", text:"Driver signature enforcement and why vulnerable drivers bypass it", refs:[["Microsoft driver signing docs","https://learn.microsoft.com/windows-hardware/drivers/install/driver-signing"]]},
+      {id:"w27", text:"Module stomping, DLL hollowing", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"]]},
+      {id:"w28", text:"Sleep obfuscation (Ekko/Foliage-style), call stack spoofing", refs:[["Ekko (GitHub)","https://github.com/Cracked5pider/Ekko"]]}
+    ]},
+    { title:"Month 8: Full Chain Integration + Purple Team", weeks:[
+      {id:"w29", text:"Combine unhooked ntdll + indirect syscalls in one implant", refs:[["ired.team","https://www.ired.team/"]]},
+      {id:"w30", text:"Add sleep obfuscation + your custom C2 protocol into the same implant", refs:[["MDSec blog","https://www.mdsec.co.uk/blog/"]]},
+      {id:"w31", text:"Test against a real detection stack (Sysmon + Elastic/Wazuh + Defender)", refs:[["Elastic Security Labs","https://www.elastic.co/security-labs"]]},
+      {id:"w32", text:"Write a purple team report (OSEE / CRTO2 checkpoint)", refs:[["MITRE ATT&CK","https://attack.mitre.org/"]]}
+    ]}
+  ]
+},
+{
+  phase:"Phase 4: Custom C2 Framework", color:"#2fa37a",
+  months:[
+    { title:"Month 9: Build Your Own C2 Framework", weeks:[
+      {id:"w33", text:"Team server design: operator console, task queue, listener management", refs:[["C2 Matrix","https://www.thec2matrix.com/"]]},
+      {id:"w34", text:"Agent core, HTTP/S and DNS listener types", refs:[["Sliver docs","https://sliver.sh/docs"]]},
+      {id:"w35", text:"BOF-style (COFF loader) module support, build 8-10 operational modules", refs:[["TrustedSec blog","https://www.trustedsec.com/blog/"]]},
+      {id:"w36", text:"Configurable traffic shaping, operator logging/session management", refs:[["Mythic C2 docs","https://docs.mythic-c2.net/"]]}
+    ]}
+  ]
+},
+{
+  phase:"Phase 5: Enterprise Operations + Capstone", color:"#c7861a",
+  months:[
+    { title:"Month 10: Enterprise AD + Phishing Infra", weeks:[
+      {id:"w37", text:"Multi-forest, tiered admin model (ESAE/Red Forest) attacks", refs:[["adsecurity.org","https://adsecurity.org/"]]},
+      {id:"w38", text:"Tier 0 targeting: PKI, ADFS, Entra Connect servers", refs:[["SpecterOps blog","https://posts.specterops.io/"]]},
+      {id:"w39", text:"Phishing infra: domain setup, SPF/DKIM/DMARC", refs:[["TrustedSec blog","https://www.trustedsec.com/blog/"]]},
+      {id:"w40", text:"HTML smuggling, ISO/LNK delivery, hooked to your own implant", refs:[["Black Hills InfoSec blog","https://www.blackhillsinfosec.com/blog/"]]}
+    ]},
+    { title:"Month 11: Adversary Emulation", weeks:[
+      {id:"w41", text:"Study a public APT TTP chain (Mandiant / CrowdStrike / DART reports)", refs:[["Mandiant blog","https://www.mandiant.com/resources/blog"],["MITRE ATT&CK","https://attack.mitre.org/"]]},
+      {id:"w42", text:"Replicate that APT chain in your lab, mapped to ATT&CK", refs:[["MITRE ATT&CK","https://attack.mitre.org/"]]},
+      {id:"w43", text:"Study and replicate a second APT campaign", refs:[["CrowdStrike blog","https://www.crowdstrike.com/blog/"]]},
+      {id:"w44", text:"Build a full adversary emulation plan", refs:[["MITRE CALDERA","https://caldera.mitre.org/"]]}
+    ]},
+    { title:"Month 12: Capstone + Portfolio", weeks:[
+      {id:"w45", text:"Solo engagement: recon + initial access against your own lab", refs:[]},
+      {id:"w46", text:"AD compromise to Tier 0, simulated exfil", refs:[]},
+      {id:"w47", text:"Write the full deliverable: executive summary, findings, ATT&CK mapping", refs:[["MITRE ATT&CK","https://attack.mitre.org/"]]},
+      {id:"w48", text:"Publish your portfolio (C2 framework, toolkit writeups) + one research piece", refs:[["SpecterOps blog","https://posts.specterops.io/"],["MDSec blog","https://www.mdsec.co.uk/blog/"],["TrustedSec blog","https://www.trustedsec.com/blog/"]]}
+    ]}
+  ]
+}
+];
+
+const STORAGE_KEY = "redteam_checklist_v1";
+let state = {};
+
+function loadState(){
+  try{
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    state = raw ? JSON.parse(raw) : {};
+  }catch(e){ state = {}; }
+}
+function saveState(){
+  try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function totalWeeks(){
+  let n = 0;
+  DATA.forEach(p => p.months.forEach(m => n += m.weeks.length));
+  return n;
+}
+
+function render(){
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  DATA.forEach((phase, pi) => {
+    const phaseWeekIds = [];
+    phase.months.forEach(m => m.weeks.forEach(w => phaseWeekIds.push(w.id)));
+
+    const details = document.createElement("details");
+    details.className = "phase";
+    details.open = (pi === 0);
+    details.style.borderLeft = "4px solid " + phase.color;
+
+    const summary = document.createElement("summary");
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = phase.phase;
+    const countSpan = document.createElement("span");
+    countSpan.className = "phase-count";
+    countSpan.id = "count-phase-" + pi;
+    summary.appendChild(titleSpan);
+    summary.appendChild(countSpan);
+    details.appendChild(summary);
+
+    phase.months.forEach((month, mi) => {
+      const mDetails = document.createElement("details");
+      mDetails.className = "month";
+      mDetails.open = (pi === 0);
+      const mSummary = document.createElement("summary");
+      mSummary.textContent = month.title;
+      mDetails.appendChild(mSummary);
+
+      month.weeks.forEach((week, wi) => {
+        const item = document.createElement("div");
+        item.className = "week-item";
+        item.dataset.id = week.id;
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = "cb-" + week.id;
+        cb.checked = !!state[week.id];
+        cb.addEventListener("change", () => {
+          state[week.id] = cb.checked;
+          saveState();
+          updateItemStyle(item, cb.checked);
+          updateProgress();
+        });
+
+        const wrap = document.createElement("div");
+        wrap.className = "week-main";
+        const tag = document.createElement("span");
+        tag.className = "week-tag";
+        tag.textContent = "Week " + week.id.replace("w","");
+        const label = document.createElement("label");
+        label.className = "week-label";
+        label.setAttribute("for", cb.id);
+        label.textContent = week.text;
+        wrap.appendChild(tag);
+        wrap.appendChild(label);
+
+        if(week.refs && week.refs.length){
+          const refsDiv = document.createElement("div");
+          refsDiv.className = "refs";
+          week.refs.forEach(r => {
+            const a = document.createElement("a");
+            a.href = r[1]; a.textContent = r[0];
+            a.target = "_blank"; a.rel = "noopener noreferrer";
+            refsDiv.appendChild(a);
+          });
+          wrap.appendChild(refsDiv);
+        }
+
+        item.appendChild(cb);
+        item.appendChild(wrap);
+        updateItemStyle(item, cb.checked);
+        mDetails.appendChild(item);
+      });
+
+      details.appendChild(mDetails);
+    });
+
+    main.appendChild(details);
+  });
+  updateProgress();
+}
+
+function updateItemStyle(item, done){
+  item.classList.toggle("done", done);
+}
+
+function updateProgress(){
+  const total = totalWeeks();
+  let done = 0;
+  Object.keys(state).forEach(k => { if(state[k]) done++; });
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = done + " of " + total + " weeks complete (" + pct + "%)";
+
+  DATA.forEach((phase, pi) => {
+    let pTotal = 0, pDone = 0;
+    phase.months.forEach(m => m.weeks.forEach(w => {
+      pTotal++; if(state[w.id]) pDone++;
+    }));
+    const el = document.getElementById("count-phase-" + pi);
+    if(el) el.textContent = pDone + "/" + pTotal;
+  });
+}
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(window.confirm("Reset all checkmarks?")){
+    state = {};
+    saveState();
+    render();
+  }
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>
